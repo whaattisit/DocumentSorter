@@ -3,6 +3,8 @@ __pycache__
 config/__pycache__
 datasets/raw
 datasets/preprocessed/preprocessed.csv
+datasets/contents/
+.venv/
 
 datasets/preprocessed/embeddings.npy
 .DS_Store
