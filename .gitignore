@@ -8,3 +8,6 @@ datasets/contents/
 
 datasets/preprocessed/embeddings.npy
 .DS_Store
+
+datasets/preprocessed/embeddings_name.npy
+datasets/contents/
