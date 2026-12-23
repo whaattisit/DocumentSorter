@@ -1,0 +1,6 @@
+.git
+.venv
+datasets
+notebooks
+**/__pycache__
+.DS_Store

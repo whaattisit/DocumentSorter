@@ -1,5 +1,4 @@
 import os
-import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -8,6 +7,7 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModel, AutoTokenizer
 
+from config.customdata import clean_name
 from scripts.content_extractor import extract_content, needs_content
 
 # когда модель дообучат, поменяем только этот путь
@@ -32,7 +32,7 @@ def embed(texts):
 
 def file_to_text(path):
     path = Path(path)
-    name = re.sub(r"[\d\W_]+", " ", path.stem.lower()).strip()
+    name = clean_name(path.name)
     text = f"{name} {path.suffix.lower().lstrip('.')}"
     if needs_content(path.name):  # по имени непонятно, читаем файл
         text += " " + extract_content(path).text[:500]
