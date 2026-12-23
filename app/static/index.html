@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сортировка файлов</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  #root { color: #666; margin-bottom: 16px; }
+  button { padding: 8px 16px; margin-right: 8px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; font-size: 14px; }
+  button.main { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button:disabled { opacity: .5; cursor: default; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  td.name { word-break: break-all; }
+  .top { color: #666; font-size: 12px; }
+  tr.review td { background: #fff8e6; }
+  select { padding: 4px; font-size: 14px; }
+  #status { margin-top: 12px; min-height: 20px; }
+</style>
+</head>
+<body>
+<h1>Сортировка файлов</h1>
+<div id="root"></div>
+<button id="refresh">Обновить</button>
+<button id="move" class="main" disabled>Разложить</button>
+<button id="undo">Отменить последнюю раскладку</button>
+<div id="status"></div>
+<table>
+  <thead><tr><th>Файл</th><th>Куда положить</th><th>Варианты модели</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<script>
+const REVIEW = "Needs review";
+const rows = document.getElementById("rows");
+const status = document.getElementById("status");
+const moveBtn = document.getElementById("move");
+
+function say(text) { status.textContent = text; }
+
+async function call(url, body) {
+  const options = body === undefined ? {} :
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(url, options);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+
+async function loadPlan() {
+  say("Модель читает файлы, это может занять минуту...");
+  rows.innerHTML = "";
+  moveBtn.disabled = true;
+  try {
+    const data = await call("/api/plan");
+    document.getElementById("root").textContent = "Папка: " + data.root;
+    for (const item of data.plan) {
+      const tr = document.createElement("tr");
+      if (item.folder === REVIEW) tr.className = "review";
+
+      const name = document.createElement("td");
+      name.className = "name";
+      name.textContent = item.file;
+
+      const select = document.createElement("select");
+      select.dataset.file = item.file;
+      for (const f of [...data.folders, ""]) {
+        const opt = document.createElement("option");
+        opt.value = f;
+        opt.textContent = f || "— не трогать —";
+        opt.selected = f === item.folder;
+        select.appendChild(opt);
+      }
+      select.onchange = () => tr.className = select.value === REVIEW ? "review" : "";
+      const choice = document.createElement("td");
+      choice.appendChild(select);
+
+      const top = document.createElement("td");
+      top.className = "top";
+      top.textContent = item.top.map(([f, s]) => `${f} ${s.toFixed(2)}`).join(", ");
+
+      tr.append(name, choice, top);
+      rows.appendChild(tr);
+    }
+    say(data.plan.length ? `Файлов: ${data.plan.length}. Проверьте папки и нажмите «Разложить».` : "В папке нет файлов для раскладки.");
+    moveBtn.disabled = !data.plan.length;
+  } catch (e) {
+    say("Ошибка: " + e.message);
+  }
+}
+
+moveBtn.onclick = async () => {
+  const items = [...document.querySelectorAll("select")].map(s => ({ file: s.dataset.file, folder: s.value }));
+  moveBtn.disabled = true;
+  try {
+    const data = await call("/api/move", items);
+    rows.innerHTML = "";
+    say(`Переместили файлов: ${data.moved}`);
+  } catch (e) {
+    say("Ошибка: " + e.message);
+  }
+};
+
+document.getElementById("undo").onclick = async () => {
+  try {
+    const data = await call("/api/undo", {});
+    say(`Вернули файлов: ${data.returned}`);
+    if (data.returned) loadPlan();
+  } catch (e) {
+    say("Ошибка: " + e.message);
+  }
+};
+
+document.getElementById("refresh").onclick = loadPlan;
+loadPlan();
+</script>
+</body>
+</html>
