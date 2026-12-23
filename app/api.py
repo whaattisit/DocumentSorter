@@ -21,7 +21,7 @@ class Item(BaseModel):
 
 def check_root():
     if not ROOT.is_dir():
-        raise HTTPException(400, f"Папка не найдена: {ROOT}")
+        raise HTTPException(400, "no_root")  # страница сама переводит ошибку
 
 
 @app.get("/")
@@ -34,8 +34,8 @@ def plan():
     check_root()
     try:
         items = make_plan(ROOT)
-    except ValueError as e:  # нет ни одной папки
-        raise HTTPException(400, str(e))
+    except ValueError:  # нет ни одной папки
+        raise HTTPException(400, "no_subfolders")
     return {"root": str(ROOT), "folders": get_folders(ROOT) + [REVIEW], "plan": items}
 
 

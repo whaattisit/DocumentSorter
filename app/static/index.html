@@ -5,11 +5,14 @@
 <title>Сортировка файлов</title>
 <style>
   body { font-family: -apple-system, system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #222; }
+  header { display: flex; justify-content: space-between; align-items: center; }
   h1 { font-size: 24px; margin-bottom: 4px; }
   #root { color: #666; margin-bottom: 16px; }
   button { padding: 8px 16px; margin-right: 8px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; font-size: 14px; }
   button.main { background: #2563eb; color: #fff; border-color: #2563eb; }
   button:disabled { opacity: .5; cursor: default; }
+  #langs button { padding: 4px 10px; margin: 0 0 0 4px; }
+  #langs button.active { background: #222; color: #fff; border-color: #222; }
   table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
   th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
   td.name { word-break: break-all; }
@@ -20,24 +23,89 @@
 </style>
 </head>
 <body>
-<h1>Сортировка файлов</h1>
+<header>
+  <h1 data-t="title"></h1>
+  <div id="langs">
+    <button data-lang="ru">RU</button><button data-lang="kk">KZ</button><button data-lang="en">EN</button>
+  </div>
+</header>
 <div id="root"></div>
-<button id="refresh">Обновить</button>
-<button id="move" class="main" disabled>Разложить</button>
-<button id="undo">Отменить последнюю раскладку</button>
+<button id="refresh" data-t="refresh"></button>
+<button id="move" class="main" data-t="move" disabled></button>
+<button id="undo" data-t="undo"></button>
 <div id="status"></div>
 <table>
-  <thead><tr><th>Файл</th><th>Куда положить</th><th>Варианты модели</th></tr></thead>
+  <thead><tr><th data-t="file"></th><th data-t="target"></th><th data-t="options"></th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
 
 <script>
+// все тексты страницы на трёх языках
+const TEXT = {
+  ru: {
+    title: "Сортировка файлов", folder: "Папка: ", refresh: "Обновить", move: "Разложить",
+    undo: "Отменить последнюю раскладку", file: "Файл", target: "Куда положить", options: "Варианты модели",
+    skip: "— не трогать —", loading: "Модель читает файлы, это может занять минуту...",
+    count: n => `Файлов: ${n}. Проверьте папки и нажмите «Разложить».`,
+    empty: "В папке нет файлов для раскладки.", moved: n => `Переместили файлов: ${n}`,
+    returned: n => `Вернули файлов: ${n}`, error: "Ошибка: ",
+    no_root: "папка не найдена, проверьте SORT_DIR", no_subfolders: "сначала создайте хотя бы одну папку",
+  },
+  kk: {
+    title: "Файлдарды сұрыптау", folder: "Папка: ", refresh: "Жаңарту", move: "Сұрыптау",
+    undo: "Соңғы сұрыптауды болдырмау", file: "Файл", target: "Қай папкаға", options: "Модель ұсыныстары",
+    skip: "— қозғамау —", loading: "Модель файлдарды оқып жатыр, бұл бір минутқа созылуы мүмкін...",
+    count: n => `Файлдар саны: ${n}. Папкаларды тексеріп, «Сұрыптау» батырмасын басыңыз.`,
+    empty: "Папкада сұрыптайтын файл жоқ.", moved: n => `Жылжытылған файлдар: ${n}`,
+    returned: n => `Қайтарылған файлдар: ${n}`, error: "Қате: ",
+    no_root: "папка табылмады, SORT_DIR тексеріңіз", no_subfolders: "алдымен кемінде бір папка жасаңыз",
+  },
+  en: {
+    title: "File sorter", folder: "Folder: ", refresh: "Refresh", move: "Sort files",
+    undo: "Undo last sort", file: "File", target: "Move to", options: "Model suggestions",
+    skip: "— leave here —", loading: "The model is reading the files, this can take a minute...",
+    count: n => `Files: ${n}. Check the folders and press "Sort files".`,
+    empty: "No files to sort in this folder.", moved: n => `Moved files: ${n}`,
+    returned: n => `Returned files: ${n}`, error: "Error: ",
+    no_root: "folder not found, check SORT_DIR", no_subfolders: "create at least one folder first",
+  },
+};
+
 const REVIEW = "Needs review";
 const rows = document.getElementById("rows");
-const status = document.getElementById("status");
 const moveBtn = document.getElementById("move");
+let root = "";
+let status = null;  // последнее сообщение, чтобы перевести его при смене языка
 
-function say(text) { status.textContent = text; }
+function savedLang() {
+  try { return localStorage.getItem("lang"); } catch (e) { return null; }
+}
+let lang = savedLang() || (navigator.language.startsWith("kk") ? "kk" : navigator.language.startsWith("ru") ? "ru" : "en");
+if (!TEXT[lang]) lang = "ru";
+const t = () => TEXT[lang];
+
+function say(key, value) {
+  status = [key, value];
+  const text = t()[key];
+  document.getElementById("status").textContent =
+    key === "error" ? text + (t()[value] || value) : typeof text === "function" ? text(value) : text;
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t().title;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t()[el.dataset.t]);
+  document.querySelectorAll("option[value='']").forEach(o => o.textContent = t().skip);
+  document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  document.getElementById("root").textContent = root ? t().folder + root : "";
+  if (status) say(...status);
+}
+
+document.querySelectorAll("#langs button").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  applyLang();
+});
 
 async function call(url, body) {
   const options = body === undefined ? {} :
@@ -49,12 +117,12 @@ async function call(url, body) {
 }
 
 async function loadPlan() {
-  say("Модель читает файлы, это может занять минуту...");
+  say("loading");
   rows.innerHTML = "";
   moveBtn.disabled = true;
   try {
     const data = await call("/api/plan");
-    document.getElementById("root").textContent = "Папка: " + data.root;
+    root = data.root;
     for (const item of data.plan) {
       const tr = document.createElement("tr");
       if (item.folder === REVIEW) tr.className = "review";
@@ -68,7 +136,7 @@ async function loadPlan() {
       for (const f of [...data.folders, ""]) {
         const opt = document.createElement("option");
         opt.value = f;
-        opt.textContent = f || "— не трогать —";
+        opt.textContent = f || t().skip;
         opt.selected = f === item.folder;
         select.appendChild(opt);
       }
@@ -83,10 +151,11 @@ async function loadPlan() {
       tr.append(name, choice, top);
       rows.appendChild(tr);
     }
-    say(data.plan.length ? `Файлов: ${data.plan.length}. Проверьте папки и нажмите «Разложить».` : "В папке нет файлов для раскладки.");
+    applyLang();
+    data.plan.length ? say("count", data.plan.length) : say("empty");
     moveBtn.disabled = !data.plan.length;
   } catch (e) {
-    say("Ошибка: " + e.message);
+    say("error", e.message);
   }
 }
 
@@ -96,23 +165,24 @@ moveBtn.onclick = async () => {
   try {
     const data = await call("/api/move", items);
     rows.innerHTML = "";
-    say(`Переместили файлов: ${data.moved}`);
+    say("moved", data.moved);
   } catch (e) {
-    say("Ошибка: " + e.message);
+    say("error", e.message);
   }
 };
 
 document.getElementById("undo").onclick = async () => {
   try {
     const data = await call("/api/undo", {});
-    say(`Вернули файлов: ${data.returned}`);
+    say("returned", data.returned);
     if (data.returned) loadPlan();
   } catch (e) {
-    say("Ошибка: " + e.message);
+    say("error", e.message);
   }
 };
 
 document.getElementById("refresh").onclick = loadPlan;
+applyLang();
 loadPlan();
 </script>
 </body>

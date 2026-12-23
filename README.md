@@ -49,8 +49,48 @@ Add `--limit 20` to try it on 20 files first. The result is saved to `datasets/c
 
 **3. Compare search with and without the text**
 ```bash
-python scripts/compare_contents.py datasets/contents/contents_<name>.csv
+python scripts/compare_contents.py datasets/contents/contents_<name>.csv --merge-copies
 ```
+`--merge-copies` is needed because some folders are copies (like `lab2` and `lab2 2`), so we count them as one folder. There are also `--weighted`, `--clean-text` and `--model` for experiments, they didn't really help but we left them.
+
+### App
+The app looks at files in a folder and suggests where to put each one. If the name is not clear it also reads the text inside the file. Files are moved only after you press the button.
+
+Before running, make a folder with your files and the subfolders you want to sort into (for example `Math`, `Physics`, `Personal`). The app takes subfolders that are already there.
+
+#### Run with Docker
+```bash
+SORT_DIR=~/Desktop/sorter-test docker compose up --build
+```
+and open http://localhost:8000
+
+First build is long (10-20 min) because it downloads pytorch and the model. After that it works without internet.
+
+#### How to use
+- in the table there is suggested folder for every file and top 3 folders from the model
+- if model is not sure the file goes to `Needs review` (yellow rows)
+- you can change the folder or choose "не трогать" to skip a file
+- **Разложить** moves files, **Отменить последнюю раскладку** returns them back
+- page can be switched to RU / KZ / EN (buttons on top right)
+
+Nothing is deleted. If file with same name already exists it will be saved as `lab3 (1).pdf`.
+
+#### Without Docker
+You need tesseract (see above) and then:
+```bash
+pip install torch
+pip install -r requirements-app.txt
+SORT_DIR=~/Desktop/sorter-test uvicorn app.api:app --port 8000
+```
+
+Or from terminal:
+```bash
+python -m app.predictor <file> "Math" "Physics"
+python -m app.sorter ~/Desktop/sorter-test
+python -m app.sorter ~/Desktop/sorter-test --undo
+```
+
+Model can be changed with `MODEL_NAME`, threshold for `Needs review` is `MIN_SCORE` in `app/sorter.py` (0.25 now).
 
 ## Architecture
 
