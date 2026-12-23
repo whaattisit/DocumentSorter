@@ -7,11 +7,16 @@
 
 import argparse
 import re
+import sys
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from config.customdata import clean_name  # noqa: E402  одна очистка имён для всего проекта
 
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 SKIP = (".app/", "flutter 2/")  # эти папки не читали
@@ -54,13 +59,6 @@ def clean_text(text):
     words = re.findall(r"[^\W\d_]{3,}", text)
     words = [w for w in words if not (re.search(r"[a-zA-Z]", w) and re.search(r"[а-яёА-ЯЁәғқңөұүһі]", w))]
     return " ".join(words).lower()
-
-
-def clean_name(name):
-    # такая же очистка, как в customdata.py
-    name = name.lower().rsplit(".", 1)[0]
-    name = re.sub(r"[\d\-–—_()\[\]{}<>\"'«»“”„,.]", "", name)
-    return re.sub(r"\s+", " ", name).strip()
 
 
 @lru_cache(maxsize=1)
