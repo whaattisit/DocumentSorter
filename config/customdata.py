@@ -2,6 +2,19 @@ from torch.utils.data import Dataset
 import numpy as np
 import pandas as pd
 
+import re
+import unicodedata
+
+
+def clean_name(name) -> str:
+    # одна очистка имён для всего проекта
+    name = unicodedata.normalize('NFC', str(name))               # буква «й» на Mac
+    name = name.rsplit('.', 1)[0]                                # убрать расширение
+    name = re.sub(r'<[A-Z]+>', ' ', name)                        # убрать <NAME>, <NUM>
+    name = re.sub(r'([a-zа-яё])([A-ZА-ЯЁ])', r'\1 \2', name)     # MyFile -> My File
+    name = re.sub(r'[\W\d_]+', ' ', name)                        # знаки и цифры -> пробел
+    return name.lower().strip()
+
 
 class FilesDataset(Dataset):
     def __init__(self, file : str | None = None, frame : pd.DataFrame | None = None):
@@ -30,20 +43,14 @@ class FilesDataset(Dataset):
         }
 
     def cleaning(self):
-        self.data['file_name'] = self.data['file_name'].str.lower()
-        self.data['file_name'] = self.data['file_name'].str.rsplit('.', n=1, expand=True)[0] 
+        stem = self.data['file_name'].astype(str).str.rsplit('.', n=1).str[0]
 
         # adding new feature
         pos = self.data.columns.get_loc('file_name') + 1
-        self.data.insert(pos, 'digits', self.data['file_name'].str.findall(r'\d+'))
+        self.data.insert(pos, 'digits', stem.str.findall(r'\d+'))
 
-        # cleaning from digits and signs
-        pattern = r'[\d\-–—_()\[\]{}<>"\'«»“”„,.]'
-        self.data['file_name'] = (self.data['file_name']
-            .str.replace(pattern, '', regex=True)
-            .str.replace(r'\s+', ' ', regex=True)
-            .str.strip()
-        )
+        # cleaning: separators become spaces, digits and signs are removed
+        self.data['file_name'] = self.data['file_name'].apply(clean_name)
 
         # dropping needless columns
         needless = ['id', 'source', 'contributor', 'has_date', 'has_number', 'labeled_by_1', 'labeled_by_2', 'label']
