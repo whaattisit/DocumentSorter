@@ -10,6 +10,7 @@ MAX_PAGES = 3
 MIN_PDF_LETTERS = 30  # если букв меньше, значит это скан
 MIN_IMAGE_SIDE = 100  # иконки пропускаем
 MIN_CONFIDENCE = 50  # уверенность Tesseract в слове
+MIN_ROTATION_CONF = 2  # уверенность в повороте
 OCR_LANGS = ("rus", "kaz", "eng")
 
 TEXT_EXT = {
@@ -79,6 +80,18 @@ def ocr_languages() -> str:
     return "+".join(langs)
 
 
+def fix_rotation(image):
+    # Tesseract определяет, как повёрнут текст
+    import pytesseract
+    try:
+        osd = pytesseract.image_to_osd(image, output_type=pytesseract.Output.DICT)
+    except pytesseract.TesseractError:  # мало текста
+        return image
+    if osd["orientation_conf"] < MIN_ROTATION_CONF:
+        return image
+    return image.rotate(-osd["rotate"], expand=True)
+
+
 def ocr_image(image) -> str:
     import pytesseract
     from PIL import ImageOps
@@ -90,6 +103,7 @@ def ocr_image(image) -> str:
         white = Image.new("RGBA", image.size, "white")
         image = Image.alpha_composite(white, image)
     image = image.convert("L")
+    image = fix_rotation(image)
     longest = max(image.size)
     if longest < 1500:  # увеличиваем маленькие картинки
         scale = min(3, 1500 / longest)
