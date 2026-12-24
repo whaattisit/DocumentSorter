@@ -6,7 +6,7 @@ from pathlib import Path
 from app.predictor import folder_vectors, rank_folders
 
 MIN_SCORE = 0.35   # если меньше, модель не уверена
-MIN_MARGIN = 0.03  # если первая и вторая папка почти равны, тоже не уверена
+MIN_MARGIN = 0.10  # отрыв лучшей папки от второй, подобран в finetune.ipynb
 REVIEW = "Needs review"
 LOG = ".sorter_log.json"  # нужен для отмены
 
