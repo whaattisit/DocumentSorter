@@ -4,3 +4,4 @@ datasets
 notebooks
 **/__pycache__
 .DS_Store
+models

@@ -11,11 +11,15 @@ from config.customdata import clean_name
 from scripts.content_extractor import extract_content, needs_content
 
 BASE_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-FINETUNED = Path(__file__).resolve().parent.parent / "models" / "minilm-file2folder"
+# дообученная модель Балжан лежит на Hugging Face и скачивается сама, как и исходная
+# (если есть локальная копия в models/minilm-file2folder, берём её)
+FINETUNED_HF = "balzhanbd/minilm-file2folder"
+_local = Path(__file__).resolve().parent.parent / "models" / "minilm-file2folder"
+FINETUNED = str(_local) if _local.is_dir() else FINETUNED_HF
 
-# по умолчанию ансамбль: исходная + дообученная (если папка с ней есть)
+# по умолчанию ансамбль: исходная + дообученная
 # можно указать свои модели через запятую: MODEL_NAME=модель1,модель2
-MODEL_NAME = os.getenv("MODEL_NAME") or ",".join([BASE_MODEL] + ([str(FINETUNED)] if FINETUNED.is_dir() else []))
+MODEL_NAME = os.getenv("MODEL_NAME") or f"{BASE_MODEL},{FINETUNED}"
 MODEL_NAMES = [m.strip() for m in MODEL_NAME.split(",") if m.strip()]
 
 
