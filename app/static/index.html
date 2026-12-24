@@ -256,6 +256,7 @@ document.getElementById("suggest").onclick = async () => {
       const files = document.createElement("div");
       files.className = "files";
       files.textContent = g.files.slice(0, 6).join(", ") + (g.files.length > 6 ? ", ..." : "");
+      div.files = g.files;  // запоминаем файлы группы
       div.append(check, name, info, files);
       list.appendChild(div);
     }
@@ -267,14 +268,24 @@ document.getElementById("suggest").onclick = async () => {
 };
 
 document.getElementById("create").onclick = async () => {
-  const names = [...document.querySelectorAll(".group")]
+  const chosen = [...document.querySelectorAll(".group")]
     .filter(g => g.querySelector("input[type=checkbox]").checked)
-    .map(g => g.querySelector("input[type=text]").value.trim())
-    .filter(Boolean);
+    .map(g => ({ name: g.querySelector("input[type=text]").value.trim(), files: g.files }))
+    .filter(g => g.name);
   try {
-    const data = await call("/api/folders", { names });
+    const data = await call("/api/folders", { names: chosen.map(g => g.name) });
     document.getElementById("groups").hidden = true;
     await loadPlan();
+    // файлы группы сразу ставим в её папку (новую или уже существующую), остаётся нажать «Разложить»
+    for (const g of chosen) {
+      for (const select of document.querySelectorAll("select")) {
+        if (!g.files.includes(select.dataset.file)) continue;
+        const opt = [...select.options].find(o => o.value.toLowerCase() === g.name.toLowerCase());
+        if (!opt) continue;
+        select.value = opt.value;
+        select.closest("tr").className = "";
+      }
+    }
     say("created", data.created.length);
   } catch (e) {
     say("error", e.message);
