@@ -10,9 +10,12 @@ from transformers import AutoModel, AutoTokenizer
 from config.customdata import clean_name
 from scripts.content_extractor import extract_content, needs_content
 
-# можно указать несколько моделей через запятую, тогда это ансамбль:
-# MODEL_NAME=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2,models/minilm-file2folder
-MODEL_NAME = os.getenv("MODEL_NAME", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+BASE_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+FINETUNED = Path(__file__).resolve().parent.parent / "models" / "minilm-file2folder"
+
+# по умолчанию ансамбль: исходная + дообученная (если папка с ней есть)
+# можно указать свои модели через запятую: MODEL_NAME=модель1,модель2
+MODEL_NAME = os.getenv("MODEL_NAME") or ",".join([BASE_MODEL] + ([str(FINETUNED)] if FINETUNED.is_dir() else []))
 MODEL_NAMES = [m.strip() for m in MODEL_NAME.split(",") if m.strip()]
 
 

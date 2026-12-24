@@ -22,6 +22,8 @@ ENV HF_HUB_OFFLINE=1
 COPY config/ config/
 COPY scripts/__init__.py scripts/content_extractor.py scripts/
 COPY app/ app/
+# дообученная модель Балжан (папка models/minilm-file2folder), если её нет, будет только исходная
+COPY models/ models/
 
 # папка пользователя подключается сюда
 ENV SORT_DIR=/data

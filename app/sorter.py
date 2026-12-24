@@ -4,11 +4,13 @@ import os
 import shutil
 from pathlib import Path
 
-from app.predictor import folder_vectors, rank_folders
+from app.predictor import MODEL_NAMES, folder_vectors, rank_folders
 
-# пороги можно поменять через переменные окружения (у дообученной модели оценки другие)
-MIN_SCORE = float(os.getenv("MIN_SCORE", 0.35))    # если меньше, модель не уверена
-MIN_MARGIN = float(os.getenv("MIN_MARGIN", 0.10))  # отрыв лучшей папки от второй, подобран в finetune.ipynb
+# пороги подобраны на sorter-test: у ансамбля баллы ниже, поэтому и пороги ниже
+# можно поменять через переменные окружения
+ENSEMBLE = len(MODEL_NAMES) > 1
+MIN_SCORE = float(os.getenv("MIN_SCORE", 0.30 if ENSEMBLE else 0.35))    # если меньше, модель не уверена
+MIN_MARGIN = float(os.getenv("MIN_MARGIN", 0.05 if ENSEMBLE else 0.10))  # отрыв лучшей папки от второй
 FOLDER_FILES = int(os.getenv("FOLDER_FILES", 50))  # сколько файлов папки учитывать, 0 = только название
 REVIEW = "Needs review"
 LOG = ".sorter_log.json"  # нужен для отмены

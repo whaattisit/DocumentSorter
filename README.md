@@ -56,6 +56,8 @@ python scripts/compare_contents.py datasets/contents/contents_<name>.csv --merge
 ### App
 The app looks at files in a folder and suggests where to put each one. If the name is not clear it also reads the text inside the file. Files are moved only after you press the button.
 
+Before running, put the fine-tuned model from Balzhan into `models/minilm-file2folder` (it is not in git, too big). Without it the app still works, just with the base model only.
+
 Before running, make a folder with your files and the subfolders you want to sort into (for example `Math`, `Physics`, `Personal`). The app takes subfolders that are already there.
 
 #### Easiest way (Mac)
@@ -74,6 +76,8 @@ First build is long (10-20 min) because it downloads pytorch and the model. Afte
 - if model is not sure the file goes to `Needs review` (yellow rows)
 - you can change the folder or choose "не трогать" to skip a file
 - **Разложить** moves files, **Отменить последнюю раскладку** returns them back
+- **Предложить новые папки** groups similar files from `Needs review`, you can create a folder for a group (or type a name of existing one) and the files are put there
+- click on a file name to see the file and the text the model reads
 - page can be switched to RU / KZ / EN (buttons on top right)
 
 Nothing is deleted. If file with same name already exists it will be saved as `lab3 (1).pdf`.
@@ -93,7 +97,10 @@ python -m app.sorter ~/Desktop/sorter-test
 python -m app.sorter ~/Desktop/sorter-test --undo
 ```
 
-Model can be changed with `MODEL_NAME`, threshold for `Needs review` is `MIN_SCORE` in `app/sorter.py` (0.25 now).
+#### Settings
+By default the app uses two models together (base MiniLM + fine-tuned), score is the average of both. On our test folder it sorted 13 of 22 files without mistakes, base model alone 11.
+- `MODEL_NAME` - other model, or several with comma
+- `MIN_SCORE`, `MIN_MARGIN` - when file goes to `Needs review` (0.30 / 0.05 for two models, 0.35 / 0.10 for one)
 
 ## Architecture
 
