@@ -14,16 +14,15 @@ RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/wh
 
 # скачиваем модель при сборке, чтобы приложение работало без интернета
 ENV HF_HOME=/models
+# исходная MiniLM и дообученная модель Балжан (ансамбль)
 RUN python -c "from transformers import AutoModel, AutoTokenizer; \
-m='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'; \
-AutoTokenizer.from_pretrained(m); AutoModel.from_pretrained(m)"
+[(AutoTokenizer.from_pretrained(m), AutoModel.from_pretrained(m)) for m in \
+['sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', 'balzhanbd/minilm-file2folder']]"
 ENV HF_HUB_OFFLINE=1
 
 COPY config/ config/
 COPY scripts/__init__.py scripts/content_extractor.py scripts/
 COPY app/ app/
-# дообученная модель Балжан (папка models/minilm-file2folder), если её нет, будет только исходная
-COPY models/ models/
 
 # папка пользователя подключается сюда
 ENV SORT_DIR=/data

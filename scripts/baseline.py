@@ -190,9 +190,9 @@ def main():
     df = load_data()
     print(f"Файлов: {len(df)}, папок: {df['group'].nunique()} (только папки, где не меньше {MIN_FILES} файлов)")
     models = {"исходная MiniLM": [BASE_MODEL]}
-    if FINETUNED.is_dir():
-        models["дообученная"] = [str(FINETUNED)]
-        models["ансамбль"] = [BASE_MODEL, str(FINETUNED)]
+    if FINETUNED:
+        models["дообученная"] = [FINETUNED]
+        models["ансамбль"] = [BASE_MODEL, FINETUNED]
         print("Внимание: дообученная модель училась на этих же именах файлов (preprocessed.csv),"
               " её цифры здесь завышены. Честное сравнение: baseline против исходной MiniLM.")
 

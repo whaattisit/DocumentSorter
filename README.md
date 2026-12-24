@@ -56,7 +56,7 @@ python scripts/compare_contents.py datasets/contents/contents_<name>.csv --merge
 ### App
 The app looks at files in a folder and suggests where to put each one. If the name is not clear it also reads the text inside the file. Files are moved only after you press the button.
 
-Before running, put the fine-tuned model from Balzhan into `models/minilm-file2folder` (it is not in git, too big). Without it the app still works, just with the base model only.
+The fine-tuned model from Balzhan is on Hugging Face: [balzhanbd/minilm-file2folder](https://huggingface.co/balzhanbd/minilm-file2folder). It downloads by itself on first run, nothing to copy.
 
 Before running, make a folder with your files and the subfolders you want to sort into (for example `Math`, `Physics`, `Personal`). The app takes subfolders that are already there.
 
