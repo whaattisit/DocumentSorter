@@ -20,6 +20,22 @@
   tr.review td { background: #fff8e6; }
   select { padding: 4px; font-size: 14px; }
   #status { margin-top: 12px; min-height: 20px; }
+  #groups { margin-top: 16px; padding: 12px 16px; border: 1px solid #dbe4ff; border-radius: 8px; background: #f5f8ff; }
+  #groups h2 { font-size: 16px; margin: 0 0 8px; }
+  .group { margin: 8px 0; }
+  .group input[type=text] { padding: 4px 6px; font-size: 14px; width: 220px; margin: 0 8px; }
+  .group .files { color: #666; font-size: 12px; margin-left: 24px; }
+  td.name a { color: #2563eb; cursor: pointer; text-decoration: none; }
+  td.name a:hover { text-decoration: underline; }
+  #preview { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  #preview[hidden] { display: none; }
+  #preview .box { background: #fff; border-radius: 10px; width: min(900px, 92vw); max-height: 90vh; overflow: auto; padding: 16px 20px; }
+  #preview .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #preview h3 { margin: 0; font-size: 16px; word-break: break-all; }
+  #preview img { max-width: 100%; max-height: 60vh; display: block; margin: 12px auto; }
+  #preview iframe { width: 100%; height: 60vh; border: 1px solid #eee; margin-top: 12px; }
+  #preview .label { color: #666; font-size: 12px; margin-top: 12px; }
+  #preview pre { white-space: pre-wrap; font-size: 13px; background: #f6f6f6; padding: 10px; border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -33,11 +49,26 @@
 <button id="refresh" data-t="refresh"></button>
 <button id="move" class="main" data-t="move" disabled></button>
 <button id="undo" data-t="undo"></button>
+<button id="suggest" data-t="suggest"></button>
 <div id="status"></div>
+<div id="groups" hidden>
+  <h2 data-t="groups_title"></h2>
+  <div id="group_list"></div>
+  <button id="create" class="main" data-t="create"></button>
+</div>
 <table>
   <thead><tr><th data-t="file"></th><th data-t="target"></th><th data-t="options"></th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
+
+<div id="preview" hidden>
+  <div class="box">
+    <div class="head"><h3 id="preview_name"></h3><button id="preview_close" data-t="close"></button></div>
+    <div id="preview_body"></div>
+    <div class="label" data-t="model_text"></div>
+    <pre id="preview_text"></pre>
+  </div>
+</div>
 
 <script>
 // все тексты страницы на трёх языках
@@ -50,6 +81,12 @@ const TEXT = {
     empty: "В папке нет файлов для раскладки.", moved: n => `Переместили файлов: ${n}`,
     returned: n => `Вернули файлов: ${n}`, error: "Ошибка: ",
     no_root: "папка не найдена, проверьте SORT_DIR", no_subfolders: "сначала создайте хотя бы одну папку",
+    suggest: "Предложить новые папки", suggesting: "Ищу похожие файлы в Needs review...",
+    no_review: "Нет файлов в Needs review.", no_groups: "Похожих файлов не нашлось, создайте папки сами.",
+    close: "Закрыть", model_text: "Что видит модель:", no_text: "текста нет",
+    groups_title: "Предлагаемые папки", create: "Создать выбранные папки", exists: "уже есть",
+    files_n: n => `${n} файлов`,
+    created: n => `Создано папок: ${n}. Подсказки обновлены, проверьте и нажмите «Разложить».`,
   },
   kk: {
     title: "Файлдарды сұрыптау", folder: "Папка: ", refresh: "Жаңарту", move: "Сұрыптау",
@@ -59,6 +96,12 @@ const TEXT = {
     empty: "Папкада сұрыптайтын файл жоқ.", moved: n => `Жылжытылған файлдар: ${n}`,
     returned: n => `Қайтарылған файлдар: ${n}`, error: "Қате: ",
     no_root: "папка табылмады, SORT_DIR тексеріңіз", no_subfolders: "алдымен кемінде бір папка жасаңыз",
+    suggest: "Жаңа папкаларды ұсыну", suggesting: "Needs review ішінен ұқсас файлдарды іздеп жатыр...",
+    no_review: "Needs review ішінде файл жоқ.", no_groups: "Ұқсас файлдар табылмады, папкаларды өзіңіз жасаңыз.",
+    close: "Жабу", model_text: "Модель не көреді:", no_text: "мәтін жоқ",
+    groups_title: "Ұсынылған папкалар", create: "Таңдалған папкаларды жасау", exists: "бар",
+    files_n: n => `${n} файл`,
+    created: n => `Жасалған папкалар: ${n}. Ұсыныстар жаңартылды, тексеріп, «Сұрыптау» басыңыз.`,
   },
   en: {
     title: "File sorter", folder: "Folder: ", refresh: "Refresh", move: "Sort files",
@@ -68,6 +111,12 @@ const TEXT = {
     empty: "No files to sort in this folder.", moved: n => `Moved files: ${n}`,
     returned: n => `Returned files: ${n}`, error: "Error: ",
     no_root: "folder not found, check SORT_DIR", no_subfolders: "create at least one folder first",
+    suggest: "Suggest new folders", suggesting: "Looking for similar files in Needs review...",
+    no_review: "There are no files in Needs review.", no_groups: "No similar files found, create folders yourself.",
+    close: "Close", model_text: "What the model sees:", no_text: "no text",
+    groups_title: "Suggested folders", create: "Create selected folders", exists: "already exists",
+    files_n: n => `${n} files`,
+    created: n => `Created folders: ${n}. Suggestions updated, check them and press "Sort files".`,
   },
 };
 
@@ -129,7 +178,10 @@ async function loadPlan() {
 
       const name = document.createElement("td");
       name.className = "name";
-      name.textContent = item.file;
+      const link = document.createElement("a");
+      link.textContent = item.file;
+      link.onclick = () => showPreview(item.file);
+      name.appendChild(link);
 
       const select = document.createElement("select");
       select.dataset.file = item.file;
@@ -180,6 +232,85 @@ document.getElementById("undo").onclick = async () => {
     say("error", e.message);
   }
 };
+
+// кластеризация: похожие файлы из Needs review собираем в группы и предлагаем для них папки
+document.getElementById("suggest").onclick = async () => {
+  const files = [...document.querySelectorAll("select")].filter(s => s.value === REVIEW).map(s => s.dataset.file);
+  if (!files.length) return say("no_review");
+  say("suggesting");
+  try {
+    const data = await call("/api/suggest", { files, lang });
+    const list = document.getElementById("group_list");
+    list.innerHTML = "";
+    for (const g of data.groups) {
+      const div = document.createElement("div");
+      div.className = "group";
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = !g.exists;
+      const name = document.createElement("input");
+      name.type = "text";
+      name.value = g.name;
+      const info = document.createElement("span");
+      info.textContent = t().files_n(g.files.length) + (g.exists ? ` (${t().exists})` : "");
+      const files = document.createElement("div");
+      files.className = "files";
+      files.textContent = g.files.slice(0, 6).join(", ") + (g.files.length > 6 ? ", ..." : "");
+      div.append(check, name, info, files);
+      list.appendChild(div);
+    }
+    document.getElementById("groups").hidden = !data.groups.length;
+    data.groups.length ? say("count", document.querySelectorAll("select").length) : say("no_groups");
+  } catch (e) {
+    say("error", e.message);
+  }
+};
+
+document.getElementById("create").onclick = async () => {
+  const names = [...document.querySelectorAll(".group")]
+    .filter(g => g.querySelector("input[type=checkbox]").checked)
+    .map(g => g.querySelector("input[type=text]").value.trim())
+    .filter(Boolean);
+  try {
+    const data = await call("/api/folders", { names });
+    document.getElementById("groups").hidden = true;
+    await loadPlan();
+    say("created", data.created.length);
+  } catch (e) {
+    say("error", e.message);
+  }
+};
+
+// предпросмотр: картинки и PDF показывает браузер, для остальных только текст
+const IMAGE = /\.(png|jpe?g|gif|webp|bmp)$/i;
+async function showPreview(file) {
+  const url = "/api/preview?name=" + encodeURIComponent(file);
+  const body = document.getElementById("preview_body");
+  body.innerHTML = "";
+  if (IMAGE.test(file)) {
+    const img = document.createElement("img");
+    img.src = url;
+    body.appendChild(img);
+  } else if (/\.pdf$/i.test(file)) {
+    const frame = document.createElement("iframe");
+    frame.src = url;
+    body.appendChild(frame);
+  }
+  document.getElementById("preview_name").textContent = file;
+  const pre = document.getElementById("preview_text");
+  pre.textContent = "...";
+  document.getElementById("preview").hidden = false;
+  try {
+    const data = await call("/api/text?name=" + encodeURIComponent(file));
+    pre.textContent = data.text || t().no_text;
+  } catch (e) {
+    pre.textContent = t().error + e.message;
+  }
+}
+const closePreview = () => document.getElementById("preview").hidden = true;
+document.getElementById("preview_close").onclick = closePreview;
+document.getElementById("preview").onclick = e => { if (e.target.id === "preview") closePreview(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePreview(); });
 
 document.getElementById("refresh").onclick = loadPlan;
 applyLang();

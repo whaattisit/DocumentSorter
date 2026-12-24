@@ -58,6 +58,9 @@ The app looks at files in a folder and suggests where to put each one. If the na
 
 Before running, make a folder with your files and the subfolders you want to sort into (for example `Math`, `Physics`, `Personal`). The app takes subfolders that are already there.
 
+#### Easiest way (Mac)
+Install Docker Desktop, then double-click `start.command` in the project folder. It asks which folder to sort, starts everything and opens the page. Press Enter in the terminal window to stop it.
+
 #### Run with Docker
 ```bash
 SORT_DIR=~/Desktop/sorter-test docker compose up --build
