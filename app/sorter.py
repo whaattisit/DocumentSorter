@@ -5,7 +5,7 @@ from pathlib import Path
 
 from app.predictor import suggest_folders
 
-MIN_SCORE = 0.25  # если меньше, модель не уверена
+MIN_MARGIN = 0.10  # отрыв лучшей папки от второй, подобран в finetune.ipynb
 REVIEW = "Needs review"
 LOG = ".sorter_log.json"  # нужен для отмены
 
@@ -27,7 +27,8 @@ def make_plan(root):
     plan = []
     for path in get_files(root):
         top = suggest_folders(path, folders)
-        folder = top[0][0] if top[0][1] >= MIN_SCORE else REVIEW
+        margin = top[0][1] - top[1][1] if len(top) > 1 else 1.0
+        folder = top[0][0] if margin >= MIN_MARGIN else REVIEW
         plan.append({"file": path.name, "folder": folder, "top": top})
     return plan
 
