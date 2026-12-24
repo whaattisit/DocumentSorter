@@ -82,14 +82,38 @@ def ocr_languages() -> str:
 
 def fix_rotation(image):
     # Tesseract определяет, как повёрнут текст
+    # возвращает None, если не уверен
     import pytesseract
     try:
         osd = pytesseract.image_to_osd(image, output_type=pytesseract.Output.DICT)
     except pytesseract.TesseractError:  # мало текста
-        return image
+        return None
     if osd["orientation_conf"] < MIN_ROTATION_CONF:
-        return image
+        return None
     return image.rotate(-osd["rotate"], expand=True)
+
+
+def _ocr_words(image, timeout=60):
+    # слова, в которых Tesseract уверен, и их общая уверенность
+    import pytesseract
+    data = pytesseract.image_to_data(
+        image, lang=ocr_languages(), timeout=timeout, output_type=pytesseract.Output.DICT)
+    words = [(w, float(c)) for w, c in zip(data["text"], data["conf"])
+             if w.strip() and float(c) >= MIN_CONFIDENCE]
+    return [w for w, _ in words], sum(c for _, c in words)
+
+
+def guess_rotation(image):
+    # если OSD не уверен, пробуем 4 поворота на маленькой копии
+    # и берём тот, где больше уверенных слов
+    small = image.copy()
+    small.thumbnail((1200, 1200))
+    best, best_score = 0, -1
+    for angle in (0, 90, 180, 270):
+        _, score = _ocr_words(small.rotate(angle, expand=True), timeout=20)
+        if score > best_score:
+            best, best_score = angle, score
+    return image.rotate(best, expand=True) if best else image
 
 
 def ocr_image(image) -> str:
@@ -103,7 +127,8 @@ def ocr_image(image) -> str:
         white = Image.new("RGBA", image.size, "white")
         image = Image.alpha_composite(white, image)
     image = image.convert("L")
-    image = fix_rotation(image)
+    rotated = fix_rotation(image)
+    image = rotated if rotated is not None else guess_rotation(image)
     longest = max(image.size)
     if longest < 1500:  # увеличиваем маленькие картинки
         scale = min(3, 1500 / longest)
@@ -111,10 +136,7 @@ def ocr_image(image) -> str:
     elif longest > 3500:
         image.thumbnail((3500, 3500))
 
-    data = pytesseract.image_to_data(
-        image, lang=ocr_languages(), timeout=60, output_type=pytesseract.Output.DICT)
-    words = [w for w, conf in zip(data["text"], data["conf"])
-             if w.strip() and float(conf) >= MIN_CONFIDENCE]
+    words, _ = _ocr_words(image)
     text = " ".join(words)
     # меньше двух слов считаем шумом
     return text if len(re.findall(r"[^\W\d_]{3,}", text)) >= 2 else ""

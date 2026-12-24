@@ -79,8 +79,9 @@ def create_folders(body: Folders):
         name = Path(name.strip()).name  # только имя, без путей
         if name in ("", ".", "..") or name.startswith(".") or len(name) > 60:
             continue
-        (ROOT / name).mkdir(exist_ok=True)
-        created.append(name)
+        if not (ROOT / name).exists():  # уже существующую папку не считаем
+            (ROOT / name).mkdir()
+            created.append(name)
     return {"created": created}
 
 
