@@ -10,24 +10,36 @@ from transformers import AutoModel, AutoTokenizer
 from config.customdata import clean_name
 from scripts.content_extractor import extract_content, needs_content
 
-# когда модель дообучат, поменяем только этот путь
-MODEL_NAME = os.getenv("MODEL_NAME", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+BASE_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+FINETUNED = Path(__file__).resolve().parent.parent / "models" / "minilm-file2folder"
+
+# по умолчанию ансамбль: исходная + дообученная (если папка с ней есть)
+# можно указать свои модели через запятую: MODEL_NAME=модель1,модель2
+MODEL_NAME = os.getenv("MODEL_NAME") or ",".join([BASE_MODEL] + ([str(FINETUNED)] if FINETUNED.is_dir() else []))
+MODEL_NAMES = [m.strip() for m in MODEL_NAME.split(",") if m.strip()]
 
 
-@lru_cache(maxsize=1)
-def load_model():
-    return AutoTokenizer.from_pretrained(MODEL_NAME), AutoModel.from_pretrained(MODEL_NAME).eval()
+@lru_cache(maxsize=None)
+def load_model(name):
+    return AutoTokenizer.from_pretrained(name), AutoModel.from_pretrained(name).eval()
 
 
-def embed(texts):
-    tokenizer, model = load_model()
-    if "e5" in MODEL_NAME:  # модели e5 ждут такую приставку
+def embed_one(name, texts):
+    tokenizer, model = load_model(name)
+    if "e5" in name:  # модели e5 ждут такую приставку
         texts = ["query: " + t for t in texts]
     tokens = tokenizer(texts, padding=True, truncation=True, max_length=128, return_tensors="pt")
     with torch.no_grad():
         output = model(**tokens).last_hidden_state
     mask = tokens["attention_mask"].unsqueeze(-1)
     return F.normalize((output * mask).sum(dim=1) / mask.sum(dim=1), dim=1)
+
+
+def embed(texts):
+    # склеиваем векторы всех моделей и делим на корень из их числа:
+    # тогда косинус двух таких векторов = среднее косинусов по моделям
+    vectors = [embed_one(name, texts) for name in MODEL_NAMES]
+    return torch.cat(vectors, dim=1) / len(vectors) ** 0.5
 
 
 def file_to_text(path):
@@ -52,7 +64,7 @@ def folder_vectors(root, folders, max_files=50):
     vectors = []
     for folder in folders:
         names = []
-        for dirpath, dirnames, filenames in os.walk(Path(root) / folder):
+        for dirpath, dirnames, filenames in os.walk(Path(root) / folder) if max_files else []:
             dirnames[:] = [d for d in dirnames if not d.startswith(".")]
             names += [f"{clean_name(f)} {Path(f).suffix.lstrip('.')}".strip()
                       for f in filenames if not f.startswith(".")]

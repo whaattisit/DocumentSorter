@@ -12,4 +12,5 @@ datasets/preprocessed/embeddings.npy
 datasets/preprocessed/embeddings_name.npy
 datasets/contents/
 
-models/
+models/*
+!models/.gitkeep
