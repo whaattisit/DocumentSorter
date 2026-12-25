@@ -1,6 +1,4 @@
-# Machine-Learning-final-project
-
-## Myrzkassymov Azizkhan, Batyrbayeva Balzhan, Bakhtygereyeva Anel
+# Document Sorter
 
 ### Instruction
 
