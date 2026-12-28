@@ -7,15 +7,15 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModel, AutoTokenizer
 
+import config.config as C
 from config.customdata import clean_name
 from scripts.content_extractor import extract_content, needs_content
 
 BASE_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 # дообученная модель Балжан лежит на Hugging Face и скачивается сама, как и исходная
 # (если есть локальная копия в models/minilm-file2folder, берём её)
-FINETUNED_HF = "balzhanbd/minilm-file2folder"
 _local = Path(__file__).resolve().parent.parent / "models" / "minilm-file2folder"
-FINETUNED = str(_local) if _local.is_dir() else FINETUNED_HF
+FINETUNED = str(_local) if _local.is_dir() else C.FINETUNED_HF
 
 # по умолчанию ансамбль: исходная + дообученная
 # можно указать свои модели через запятую: MODEL_NAME=модель1,модель2
@@ -69,7 +69,7 @@ def folder_vectors(root, folders, max_files=50):
     for folder in folders:
         names = []
         for dirpath, dirnames, filenames in os.walk(Path(root) / folder) if max_files else []:
-            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+            dirnames[:] = [d for d in dirnames if not d.startswith(".") and d not in ("node_modules", "venv", "__pycache__")]
             names += [f"{clean_name(f)} {Path(f).suffix.lstrip('.')}".strip()
                       for f in filenames if not f.startswith(".")]
             if len(names) >= max_files:
@@ -79,12 +79,6 @@ def folder_vectors(root, folders, max_files=50):
             vector = vector + embed(names[:max_files]).mean(dim=0)
         vectors.append(vector / vector.norm())
     return torch.stack(vectors)
-
-
-def rank_folders(path, folders, vectors, k=3):
-    scores = embed([file_to_text(path)])[0] @ vectors.T
-    order = scores.argsort(descending=True)[:k]
-    return [(folders[i], round(scores[i].item(), 3)) for i in order.tolist()]
 
 
 def suggest_folders(path, folders, k=3):
