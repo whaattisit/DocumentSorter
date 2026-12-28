@@ -4,7 +4,7 @@ import os
 import shutil
 from pathlib import Path
 
-from app.predictor import MODEL_NAMES, folder_vectors, rank_folders
+from app.predictor import MODEL_NAMES
 
 # пороги подобраны на sorter-test: у ансамбля баллы ниже, поэтому и пороги ниже
 # можно поменять через переменные окружения
@@ -36,31 +36,17 @@ def is_project(path):
     docs = [p for p in files if p.suffix.lower().lstrip(".") in DOC_EXT]
     return len(files) >= 5 and len(docs) < 0.3 * len(files)
 
+SKIP_DIRS = {"node_modules", "venv", "__pycache__"}  # служебные папки
 
 def get_folders(root):
-    # в проекты и программы файлы не раскладываем
+    # проекты тоже участвуют, программы и служебные папки нет
     return sorted(p.name for p in Path(root).iterdir()
-                  if p.is_dir() and not p.name.startswith(".") and p.name != REVIEW and not is_project(p))
-
+                  if p.is_dir() and not p.name.startswith(".") and p.name != REVIEW
+                  and p.name not in SKIP_DIRS and not p.name.lower().endswith(APP_ENDINGS))
 
 def get_files(root):
     # берём только файлы, которые лежат прямо в папке
     return sorted(p for p in Path(root).iterdir() if p.is_file() and not p.name.startswith("."))
-
-
-def make_plan(root):
-    folders = get_folders(root)
-    if not folders:
-        raise ValueError("Сначала создайте хотя бы одну папку")
-    vectors = folder_vectors(root, folders, FOLDER_FILES)  # считаем один раз для всех файлов
-    plan = []
-    for path in get_files(root):
-        top = rank_folders(path, folders, vectors)
-        sure = top[0][1] >= MIN_SCORE and (len(top) < 2 or top[0][1] - top[1][1] >= MIN_MARGIN)
-        folder = top[0][0] if sure else REVIEW
-        plan.append({"file": path.name, "folder": folder, "top": top})
-    return plan
-
 
 def free_path(path):
     # если такой файл уже есть, добавляем номер: lab3 (1).pdf
@@ -114,14 +100,6 @@ def main():
     if args.undo:
         print("Вернули файлов:", undo(args.root))
         return
-    try:
-        plan = make_plan(args.root)
-    except ValueError as e:
-        ap.error(str(e))
-    for item in plan:
-        print(f"{item['file']}  ->  {item['folder']}  {item['top']}")
-    if plan and input("Разложить? (y/n) ").strip().lower() == "y":
-        print("Переместили файлов:", len(move_files(args.root, plan)))
 
 
 if __name__ == "__main__":
