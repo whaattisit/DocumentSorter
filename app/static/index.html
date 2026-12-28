@@ -75,7 +75,7 @@
 const TEXT = {
   ru: {
     title: "Сортировка файлов", folder: "Папка: ", refresh: "Обновить", move: "Разложить",
-    undo: "Отменить последнюю раскладку", file: "Файл", target: "Куда положить", options: "Варианты модели",
+    undo: "Отменить последнюю раскладку", file: "Файл", target: "Куда положить",
     skip: "— не трогать —", loading: "Модель читает файлы, это может занять минуту...",
     count: n => `Файлов: ${n}. Проверьте папки и нажмите «Разложить».`,
     empty: "В папке нет файлов для раскладки.", moved: n => `Переместили файлов: ${n}`,
@@ -84,7 +84,7 @@ const TEXT = {
     suggest: "Предложить новые папки", suggesting: "Ищу похожие файлы в Needs review...",
     no_review: "Нет файлов в Needs review.", no_groups: "Похожих файлов не нашлось, создайте папки сами.",
     close: "Закрыть", model_text: "Что видит модель:", no_text: "текста нет",
-    groups_title: "Предлагаемые папки", create: "Создать выбранные папки", exists: "уже есть",
+    groups_title: "Предлагаемые группы", create: "Создать выбранные группы", exists: "уже есть",
     files_n: n => `${n} файлов`,
     created: n => `Создано папок: ${n}. Подсказки обновлены, проверьте и нажмите «Разложить».`,
   },
@@ -99,7 +99,7 @@ const TEXT = {
     suggest: "Жаңа папкаларды ұсыну", suggesting: "Needs review ішінен ұқсас файлдарды іздеп жатыр...",
     no_review: "Needs review ішінде файл жоқ.", no_groups: "Ұқсас файлдар табылмады, папкаларды өзіңіз жасаңыз.",
     close: "Жабу", model_text: "Модель не көреді:", no_text: "мәтін жоқ",
-    groups_title: "Ұсынылған папкалар", create: "Таңдалған папкаларды жасау", exists: "бар",
+    groups_title: "Ұсынылған группалар", create: "Таңдалған папкаларды жасау", exists: "бар",
     files_n: n => `${n} файл`,
     created: n => `Жасалған папкалар: ${n}. Ұсыныстар жаңартылды, тексеріп, «Сұрыптау» басыңыз.`,
   },
@@ -247,7 +247,7 @@ document.getElementById("suggest").onclick = async () => {
       div.className = "group";
       const check = document.createElement("input");
       check.type = "checkbox";
-      check.checked = !g.exists;
+      check.checked = true;
       const name = document.createElement("input");
       name.type = "text";
       name.value = g.name;
@@ -282,11 +282,19 @@ document.getElementById("create").onclick = async () => {
   try {
     const data = await call("/api/folders", { names: chosen.map(g => g.name) });
     document.getElementById("groups").hidden = true;
+    const saved = new Map([...document.querySelectorAll("select")]
+      .filter(s => s.value !== REVIEW)
+      .map(s => [s.dataset.file, s.value]));
     await loadPlan();
-    // файлы группы сразу ставим в её папку (новую или уже существующую), остаётся нажать «Разложить»
+    for (const select of document.querySelectorAll("select")) {
+      if (!saved.has(select.dataset.file)) continue;
+      select.value = saved.get(select.dataset.file);
+      select.closest("tr").className = "";
+    }
+    // новые группы применяем только к файлам, которые ещё в REVIEW
     for (const g of chosen) {
       for (const select of document.querySelectorAll("select")) {
-        if (!g.files.includes(select.dataset.file)) continue;
+        if (select.value !== REVIEW || !g.files.includes(select.dataset.file)) continue;
         const opt = [...select.options].find(o => o.value.toLowerCase() === g.name.toLowerCase());
         if (!opt) continue;
         select.value = opt.value;

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.clusters import suggest_new_folders
 from app.predictor import file_to_text
-from app.sorter import REVIEW, get_files, get_folders, make_plan, move_files, undo
+from app.sorter import REVIEW, get_files, get_folders, move_files, undo
 
 # папка, которую разбираем; в Docker это /data
 ROOT = Path(os.getenv("SORT_DIR", "/data")).expanduser()
@@ -43,10 +43,7 @@ def index():
 @app.get("/api/plan")
 def plan():
     check_root()
-    if get_folders(ROOT):
-        items = make_plan(ROOT)
-    else:  # папок ещё нет: все файлы в Needs review, папки предложит кластеризация
-        items = [{"file": p.name, "folder": REVIEW, "top": []} for p in get_files(ROOT)]
+    items = [{"file": p.name, "folder": REVIEW, "top": []} for p in get_files(ROOT)]
     return {"root": str(ROOT), "folders": get_folders(ROOT) + [REVIEW], "plan": items}
 
 
@@ -66,7 +63,7 @@ def undo_last():
 
 @app.post("/api/suggest")
 def suggest(body: Files):
-    # группируем похожие файлы и придумываем название для каждой группы
+    # Main function of the app
     check_root()
     return {"groups": suggest_new_folders(ROOT, body.files, body.lang)}
 
