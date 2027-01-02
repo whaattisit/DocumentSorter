@@ -104,3 +104,8 @@ By default the app uses two models together (base MiniLM + fine-tuned), score is
 
 The proposed architecture is described in the report; here we will attempt to describe the clustering. The model will output embeddings of file names. These embeddings will be clustered, but names alone will not be enough, so additional data about the file is also needed - the date of creation, whether there are any numbers in the file, and so on.
 Model most likely will be Sentence-Transformers from Hugging-Face library. We are going to fine-tune it according to our data.
+
+# Evaluation 
+TEST: threshold=0.7 ARI=0.618 V=0.773 files=40 Read=40 Without group=5
+Test files and labels are in
+https://drive.google.com/file/d/1k289wVp24MeFsILfDuqZk712PcOah3HV/view?usp=sharing

@@ -6,6 +6,9 @@ datasets/preprocessed/preprocessed.csv
 datasets/contents/
 .venv/
 
+evaluation/files
+evaluation/labels.csv
+
 datasets/preprocessed/embeddings.npy
 .DS_Store
 
