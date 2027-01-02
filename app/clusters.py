@@ -12,7 +12,7 @@ from config.customdata import clean_name
 from scripts.content_extractor import GENERIC_WORDS
 
 
-MAX_DISTANCE = 0.5   # насколько похожими должны быть файлы в одной группе (как в cluster.ipynb)
+MAX_DISTANCE = 0.7   # насколько похожими должны быть файлы в одной группе (как в cluster.ipynb)
 MIN_NAME_SCORE = 0.5  # если ниже, название берём из имён файлов
 
 # названия папок, как в cluster.ipynb, на трёх языках (модель сравнивает с английским)
