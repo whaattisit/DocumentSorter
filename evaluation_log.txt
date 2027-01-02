@@ -1,0 +1,333 @@
+Model | mode | threshold | ARI tune | ARI test
+base | names | 0.8 | 0.818 | 0.531
+fine-tuned | names | 0.6 | 0.554 | 0.283
+ensemble | names | 0.7 | 0.729 | 0.400
+base | read_all | 0.8 | 0.922 | 0.543
+fine-tuned | read_all | 0.6 | 0.741 | 0.417
+ensemble | read_all | 0.7 | 0.857 | 0.618
+
+Choosen by tune: base, read_all, threshold 0.8. ARI on test (40 files): 0.543
+Evaluation 2027-01-02 16:31
+
+======================================================================
+Model: base | ask for content only for ambiguous names
+Tuning threshold:
+  Threshold 0.4: ARI=0.090
+  Threshold 0.5: ARI=0.327
+  Threshold 0.6: ARI=0.379
+  Threshold 0.7: ARI=0.670
+  Threshold 0.8: ARI=0.818
+
+TEST: threshold=0.8 ARI=0.531 V=0.716 files=40 Read=20 Without group=0
+
+File | Class | Group | Content | Received by model
+homework.txt | math | Group 1 | read (ok) | homework txt Find extrema of a function of two variables
+python_decorators.txt | programming | Group 1 | DID NOT read | python decorators txt
+react_components.txt | programming | Group 1 | DID NOT read | react components txt
+lab5.txt | programming | Group 1 | read (ok) | lab txt class Stack: push and pop in C++
+file_2.txt | programming | Group 1 | read (ok) | file txt SELECT count(*) FROM orders GROUP BY user_id
+task_2.txt | programming | Group 1 | read (ok) | task txt Write a REST API with token authorization
+optics_lab_report.txt | physics | Group 2 | DID NOT read | optics lab report txt
+scan_112.txt | physics | Group 2 | read (ok) | scan txt Radioactive decay, half-life of isotopes
+curriculum_vitae.txt | career | Group 3 | DID NOT read | curriculum vitae txt
+motivation_letter.txt | career | Group 3 | DID NOT read | motivation letter txt
+employment_contract.txt | career | Group 3 | DID NOT read | employment contract txt
+portfolio.txt | career | Group 3 | DID NOT read | portfolio txt
+IMG_8810.txt | career | Group 3 | read (ok) | img txt Certificate of internship completion
+scan_305.txt | career | Group 3 | read (ok) | scan txt Reference letter from my former manager
+document_4.txt | career | Group 3 | read (ok) | document txt Job application for employment
+new_3.txt | career | Group 3 | read (ok) | new txt Questions to ask a recruiter at the interview
+tax_return_2026.txt | finance | Group 3 | DID NOT read | tax return txt
+account_statement.txt | finance | Group 3 | DID NOT read | account statement txt
+payment_receipt.txt | finance | Group 3 | DID NOT read | payment receipt txt
+payroll_report.txt | finance | Group 3 | DID NOT read | payroll report txt
+IMG_7745.txt | finance | Group 3 | read (ok) | img txt Monthly internet service bill
+scan_201.txt | finance | Group 3 | read (ok) | scan txt Insurance premium and payment schedule
+document_3.txt | finance | Group 3 | read (ok) | document txt Deposit: amount and interest earned
+new_2.txt | finance | Group 3 | read (ok) | new txt Monthly expenses: rent, food, transport
+electric_circuits.txt | physics | Group 4 | DID NOT read | electric circuits txt
+linux_commands.txt | programming | Group 4 | DID NOT read | linux commands txt
+main_2.txt | programming | Group 4 | read (ok) | main txt package main, func main, goroutines and channels
+discrete_math_graphs.txt | math | Mathematics | DID NOT read | discrete math graphs txt
+complex_numbers.txt | math | Mathematics | DID NOT read | complex numbers txt
+statistics_hypothesis.txt | math | Mathematics | DID NOT read | statistics hypothesis txt
+geometry_problems.txt | math | Mathematics | DID NOT read | geometry problems txt
+IMG_6003.txt | math | Mathematics | read (ok) | img txt Taylor series and convergence
+scan_140.txt | math | Mathematics | read (ok) | scan txt Vector spaces, linear transformations
+untitled_2.txt | math | Mathematics | read (ok) | untitled txt Proof by mathematical induction
+pytorch_neural_networks.txt | programming | Mathematics | DID NOT read | pytorch neural networks txt
+quantum_mechanics_intro.txt | physics | Physics | DID NOT read | quantum mechanics intro txt
+mechanics_problems.txt | physics | Physics | DID NOT read | mechanics problems txt
+IMG_5120.txt | physics | Physics | read (ok) | img txt Ideal gas: pressure, volume, temperature
+practice.txt | physics | Physics | read (ok) | practice txt Friction force and inclined plane
+document_2.txt | physics | Physics | read (ok) | document txt Gravitational field and orbital velocity
+
+
+======================================================================
+Model: fine-tuned | ask for content only for ambiguous names
+Tuning threshold:
+  Threshold 0.4: ARI=0.090
+  Threshold 0.5: ARI=0.282
+  Threshold 0.6: ARI=0.554
+  Threshold 0.7: ARI=0.440
+  Threshold 0.8: ARI=0.000
+
+TEST: threshold=0.6 ARI=0.283 V=0.625 files=40 Read=20 Without group=11
+
+File | Class | Group | Content | Received by model
+curriculum_vitae.txt | career | Documents | DID NOT read | curriculum vitae txt
+motivation_letter.txt | career | Documents | DID NOT read | motivation letter txt
+employment_contract.txt | career | Documents | DID NOT read | employment contract txt
+portfolio.txt | career | Documents | DID NOT read | portfolio txt
+IMG_8810.txt | career | Documents | read (ok) | img txt Certificate of internship completion
+scan_305.txt | career | Documents | read (ok) | scan txt Reference letter from my former manager
+document_4.txt | career | Documents | read (ok) | document txt Job application for employment
+account_statement.txt | finance | Documents | DID NOT read | account statement txt
+payment_receipt.txt | finance | Documents | DID NOT read | payment receipt txt
+payroll_report.txt | finance | Documents | DID NOT read | payroll report txt
+document_3.txt | finance | Documents | read (ok) | document txt Deposit: amount and interest earned
+practice.txt | physics | Flutter | read (ok) | practice txt Friction force and inclined plane
+document_2.txt | physics | Flutter | read (ok) | document txt Gravitational field and orbital velocity
+statistics_hypothesis.txt | math | Group 1 | DID NOT read | statistics hypothesis txt
+pytorch_neural_networks.txt | programming | Group 1 | DID NOT read | pytorch neural networks txt
+react_components.txt | programming | Group 2 | DID NOT read | react components txt
+lab5.txt | programming | Group 2 | read (ok) | lab txt class Stack: push and pop in C++
+IMG_7745.txt | finance | Group 3 | read (ok) | img txt Monthly internet service bill
+scan_201.txt | finance | Group 3 | read (ok) | scan txt Insurance premium and payment schedule
+new_2.txt | finance | Group 3 | read (ok) | new txt Monthly expenses: rent, food, transport
+discrete_math_graphs.txt | math | Mathematics | DID NOT read | discrete math graphs txt
+complex_numbers.txt | math | Mathematics | DID NOT read | complex numbers txt
+geometry_problems.txt | math | Mathematics | DID NOT read | geometry problems txt
+scan_140.txt | math | Mathematics | read (ok) | scan txt Vector spaces, linear transformations
+quantum_mechanics_intro.txt | physics | Physics | DID NOT read | quantum mechanics intro txt
+mechanics_problems.txt | physics | Physics | DID NOT read | mechanics problems txt
+untitled_2.txt | math | Programming | read (ok) | untitled txt Proof by mathematical induction
+electric_circuits.txt | physics | Programming | DID NOT read | electric circuits txt
+linux_commands.txt | programming | Programming | DID NOT read | linux commands txt
+new_3.txt | career | - | read (ok) | new txt Questions to ask a recruiter at the interview
+tax_return_2026.txt | finance | - | DID NOT read | tax return txt
+IMG_6003.txt | math | - | read (ok) | img txt Taylor series and convergence
+homework.txt | math | - | read (ok) | homework txt Find extrema of a function of two variables
+optics_lab_report.txt | physics | - | DID NOT read | optics lab report txt
+IMG_5120.txt | physics | - | read (ok) | img txt Ideal gas: pressure, volume, temperature
+scan_112.txt | physics | - | read (ok) | scan txt Radioactive decay, half-life of isotopes
+python_decorators.txt | programming | - | DID NOT read | python decorators txt
+main_2.txt | programming | - | read (ok) | main txt package main, func main, goroutines and channels
+file_2.txt | programming | - | read (ok) | file txt SELECT count(*) FROM orders GROUP BY user_id
+task_2.txt | programming | - | read (ok) | task txt Write a REST API with token authorization
+
+
+======================================================================
+Model: ensemble | ask for content only for ambiguous names
+Tuning threshold:
+  Threshold 0.4: ARI=0.090
+  Threshold 0.5: ARI=0.225
+  Threshold 0.6: ARI=0.461
+  Threshold 0.7: ARI=0.729
+  Threshold 0.8: ARI=0.393
+
+TEST: threshold=0.7 ARI=0.400 V=0.642 files=40 Read=20 Without group=7
+
+File | Class | Group | Content | Received by model
+curriculum_vitae.txt | career | Documents | DID NOT read | curriculum vitae txt
+motivation_letter.txt | career | Documents | DID NOT read | motivation letter txt
+employment_contract.txt | career | Documents | DID NOT read | employment contract txt
+portfolio.txt | career | Documents | DID NOT read | portfolio txt
+IMG_8810.txt | career | Documents | read (ok) | img txt Certificate of internship completion
+scan_305.txt | career | Documents | read (ok) | scan txt Reference letter from my former manager
+document_4.txt | career | Documents | read (ok) | document txt Job application for employment
+tax_return_2026.txt | finance | Documents | DID NOT read | tax return txt
+account_statement.txt | finance | Documents | DID NOT read | account statement txt
+payment_receipt.txt | finance | Documents | DID NOT read | payment receipt txt
+payroll_report.txt | finance | Documents | DID NOT read | payroll report txt
+IMG_7745.txt | finance | Documents | read (ok) | img txt Monthly internet service bill
+scan_201.txt | finance | Documents | read (ok) | scan txt Insurance premium and payment schedule
+document_3.txt | finance | Documents | read (ok) | document txt Deposit: amount and interest earned
+new_2.txt | finance | Documents | read (ok) | new txt Monthly expenses: rent, food, transport
+statistics_hypothesis.txt | math | Group 1 | DID NOT read | statistics hypothesis txt
+optics_lab_report.txt | physics | Group 1 | DID NOT read | optics lab report txt
+pytorch_neural_networks.txt | programming | Group 1 | DID NOT read | pytorch neural networks txt
+react_components.txt | programming | Group 2 | DID NOT read | react components txt
+lab5.txt | programming | Group 2 | read (ok) | lab txt class Stack: push and pop in C++
+task_2.txt | programming | Group 2 | read (ok) | task txt Write a REST API with token authorization
+discrete_math_graphs.txt | math | Mathematics | DID NOT read | discrete math graphs txt
+complex_numbers.txt | math | Mathematics | DID NOT read | complex numbers txt
+geometry_problems.txt | math | Mathematics | DID NOT read | geometry problems txt
+IMG_6003.txt | math | Mathematics | read (ok) | img txt Taylor series and convergence
+scan_140.txt | math | Mathematics | read (ok) | scan txt Vector spaces, linear transformations
+quantum_mechanics_intro.txt | physics | Physics | DID NOT read | quantum mechanics intro txt
+mechanics_problems.txt | physics | Physics | DID NOT read | mechanics problems txt
+practice.txt | physics | Physics | read (ok) | practice txt Friction force and inclined plane
+document_2.txt | physics | Physics | read (ok) | document txt Gravitational field and orbital velocity
+untitled_2.txt | math | Programming | read (ok) | untitled txt Proof by mathematical induction
+electric_circuits.txt | physics | Programming | DID NOT read | electric circuits txt
+linux_commands.txt | programming | Programming | DID NOT read | linux commands txt
+new_3.txt | career | - | read (ok) | new txt Questions to ask a recruiter at the interview
+homework.txt | math | - | read (ok) | homework txt Find extrema of a function of two variables
+IMG_5120.txt | physics | - | read (ok) | img txt Ideal gas: pressure, volume, temperature
+scan_112.txt | physics | - | read (ok) | scan txt Radioactive decay, half-life of isotopes
+python_decorators.txt | programming | - | DID NOT read | python decorators txt
+main_2.txt | programming | - | read (ok) | main txt package main, func main, goroutines and channels
+file_2.txt | programming | - | read (ok) | file txt SELECT count(*) FROM orders GROUP BY user_id
+
+
+======================================================================
+Model: base | ask for content for all files
+Tuning threshold:
+  Threshold 0.4: ARI=0.080
+  Threshold 0.5: ARI=0.396
+  Threshold 0.6: ARI=0.492
+  Threshold 0.7: ARI=0.804
+  Threshold 0.8: ARI=0.922
+
+TEST: threshold=0.8 ARI=0.543 V=0.742 files=40 Read=40 Without group=2
+
+File | Class | Group | Content | Received by model
+curriculum_vitae.txt | career | Group 1 | read (ok) | curriculum vitae txt Education, work history, languages
+motivation_letter.txt | career | Group 1 | read (ok) | motivation letter txt Please consider my application for the internship
+employment_contract.txt | career | Group 1 | read (ok) | employment contract txt Position, probation period, employer duties
+portfolio.txt | career | Group 1 | read (ok) | portfolio txt My projects and achievements for employers
+IMG_8810.txt | career | Group 1 | read (ok) | img txt Certificate of internship completion
+scan_305.txt | career | Group 1 | read (ok) | scan txt Reference letter from my former manager
+document_4.txt | career | Group 1 | read (ok) | document txt Job application for employment
+new_3.txt | career | Group 1 | read (ok) | new txt Questions to ask a recruiter at the interview
+tax_return_2026.txt | finance | Group 1 | read (ok) | tax return txt Taxable income, deductions, tax paid
+account_statement.txt | finance | Group 1 | read (ok) | account statement txt Account balance, deposits and withdrawals
+payment_receipt.txt | finance | Group 1 | read (ok) | payment receipt txt Payment received, amount, transaction date
+payroll_report.txt | finance | Group 1 | read (ok) | payroll report txt Monthly salary, deductions
+IMG_7745.txt | finance | Group 1 | read (ok) | img txt Monthly internet service bill
+scan_201.txt | finance | Group 1 | read (ok) | scan txt Insurance premium and payment schedule
+document_3.txt | finance | Group 1 | read (ok) | document txt Deposit: amount and interest earned
+new_2.txt | finance | Group 1 | read (ok) | new txt Monthly expenses: rent, food, transport
+homework.txt | math | Group 2 | read (ok) | homework txt Find extrema of a function of two variables
+python_decorators.txt | programming | Group 2 | read (ok) | python decorators txt def wrapper(func): higher order functions
+react_components.txt | programming | Group 2 | read (ok) | react components txt JSX, useState hook, props
+lab5.txt | programming | Group 2 | read (ok) | lab txt class Stack: push and pop in C++
+file_2.txt | programming | Group 2 | read (ok) | file txt SELECT count(*) FROM orders GROUP BY user_id
+task_2.txt | programming | Group 2 | read (ok) | task txt Write a REST API with token authorization
+statistics_hypothesis.txt | math | Group 3 | read (ok) | statistics hypothesis txt Null hypothesis, p-value, confidence interval
+pytorch_neural_networks.txt | programming | Group 3 | read (ok) | pytorch neural networks txt model.train, loss.backward, optimizer.step
+linux_commands.txt | programming | Group 4 | read (ok) | linux commands txt grep, chmod, ssh, systemctl
+main_2.txt | programming | Group 4 | read (ok) | main txt package main, func main, goroutines and channels
+discrete_math_graphs.txt | math | Mathematics | read (ok) | discrete math graphs txt Vertices, edges, trees, combinatorics
+complex_numbers.txt | math | Mathematics | read (ok) | complex numbers txt Modulus, argument, de Moivre formula
+geometry_problems.txt | math | Mathematics | read (ok) | geometry problems txt Area of a triangle, theorems
+IMG_6003.txt | math | Mathematics | read (ok) | img txt Taylor series and convergence
+scan_140.txt | math | Mathematics | read (ok) | scan txt Vector spaces, linear transformations
+untitled_2.txt | math | Mathematics | read (ok) | untitled txt Proof by mathematical induction
+quantum_mechanics_intro.txt | physics | Physics | read (ok) | quantum mechanics intro txt Wave function, uncertainty principle
+mechanics_problems.txt | physics | Physics | read (ok) | mechanics problems txt Momentum, energy, conservation law
+electric_circuits.txt | physics | Physics | read (ok) | electric circuits txt Current, voltage, resistance
+IMG_5120.txt | physics | Physics | read (ok) | img txt Ideal gas: pressure, volume, temperature
+practice.txt | physics | Physics | read (ok) | practice txt Friction force and inclined plane
+document_2.txt | physics | Physics | read (ok) | document txt Gravitational field and orbital velocity
+optics_lab_report.txt | physics | - | read (ok) | optics lab report txt Diffraction grating, wavelength of laser light
+scan_112.txt | physics | - | read (ok) | scan txt Radioactive decay, half-life of isotopes
+
+
+======================================================================
+Model: fine-tuned | ask for content for all files
+Tuning threshold:
+  Threshold 0.4: ARI=0.090
+  Threshold 0.5: ARI=0.318
+  Threshold 0.6: ARI=0.741
+  Threshold 0.7: ARI=0.683
+  Threshold 0.8: ARI=0.062
+
+TEST: threshold=0.6 ARI=0.417 V=0.685 files=40 Read=40 Without group=12
+
+File | Class | Group | Content | Received by model
+practice.txt | physics | Flutter | read (ok) | practice txt Friction force and inclined plane
+react_components.txt | programming | Flutter | read (ok) | react components txt JSX, useState hook, props
+lab5.txt | programming | Flutter | read (ok) | lab txt class Stack: push and pop in C++
+IMG_7745.txt | finance | Group 1 | read (ok) | img txt Monthly internet service bill
+IMG_6003.txt | math | Group 1 | read (ok) | img txt Taylor series and convergence
+linux_commands.txt | programming | Group 2 | read (ok) | linux commands txt grep, chmod, ssh, systemctl
+main_2.txt | programming | Group 2 | read (ok) | main txt package main, func main, goroutines and channels
+discrete_math_graphs.txt | math | Mathematics | read (ok) | discrete math graphs txt Vertices, edges, trees, combinatorics
+complex_numbers.txt | math | Mathematics | read (ok) | complex numbers txt Modulus, argument, de Moivre formula
+geometry_problems.txt | math | Mathematics | read (ok) | geometry problems txt Area of a triangle, theorems
+untitled_2.txt | math | Mathematics | read (ok) | untitled txt Proof by mathematical induction
+quantum_mechanics_intro.txt | physics | Physics | read (ok) | quantum mechanics intro txt Wave function, uncertainty principle
+mechanics_problems.txt | physics | Physics | read (ok) | mechanics problems txt Momentum, energy, conservation law
+document_2.txt | physics | Physics | read (ok) | document txt Gravitational field and orbital velocity
+scan_305.txt | career | Reports | read (ok) | scan txt Reference letter from my former manager
+tax_return_2026.txt | finance | Reports | read (ok) | tax return txt Taxable income, deductions, tax paid
+account_statement.txt | finance | Reports | read (ok) | account statement txt Account balance, deposits and withdrawals
+payment_receipt.txt | finance | Reports | read (ok) | payment receipt txt Payment received, amount, transaction date
+payroll_report.txt | finance | Reports | read (ok) | payroll report txt Monthly salary, deductions
+scan_201.txt | finance | Reports | read (ok) | scan txt Insurance premium and payment schedule
+document_3.txt | finance | Reports | read (ok) | document txt Deposit: amount and interest earned
+new_2.txt | finance | Reports | read (ok) | new txt Monthly expenses: rent, food, transport
+curriculum_vitae.txt | career | Resume | read (ok) | curriculum vitae txt Education, work history, languages
+motivation_letter.txt | career | Resume | read (ok) | motivation letter txt Please consider my application for the internship
+employment_contract.txt | career | Resume | read (ok) | employment contract txt Position, probation period, employer duties
+portfolio.txt | career | Resume | read (ok) | portfolio txt My projects and achievements for employers
+IMG_8810.txt | career | Resume | read (ok) | img txt Certificate of internship completion
+document_4.txt | career | Resume | read (ok) | document txt Job application for employment
+new_3.txt | career | - | read (ok) | new txt Questions to ask a recruiter at the interview
+statistics_hypothesis.txt | math | - | read (ok) | statistics hypothesis txt Null hypothesis, p-value, confidence interval
+scan_140.txt | math | - | read (ok) | scan txt Vector spaces, linear transformations
+homework.txt | math | - | read (ok) | homework txt Find extrema of a function of two variables
+optics_lab_report.txt | physics | - | read (ok) | optics lab report txt Diffraction grating, wavelength of laser light
+electric_circuits.txt | physics | - | read (ok) | electric circuits txt Current, voltage, resistance
+IMG_5120.txt | physics | - | read (ok) | img txt Ideal gas: pressure, volume, temperature
+scan_112.txt | physics | - | read (ok) | scan txt Radioactive decay, half-life of isotopes
+python_decorators.txt | programming | - | read (ok) | python decorators txt def wrapper(func): higher order functions
+pytorch_neural_networks.txt | programming | - | read (ok) | pytorch neural networks txt model.train, loss.backward, optimizer.step
+file_2.txt | programming | - | read (ok) | file txt SELECT count(*) FROM orders GROUP BY user_id
+task_2.txt | programming | - | read (ok) | task txt Write a REST API with token authorization
+
+
+======================================================================
+Model: ensemble | ask for content for all files
+Tuning threshold:
+  Threshold 0.4: ARI=0.080
+  Threshold 0.5: ARI=0.413
+  Threshold 0.6: ARI=0.654
+  Threshold 0.7: ARI=0.857
+  Threshold 0.8: ARI=0.561
+
+TEST: threshold=0.7 ARI=0.618 V=0.773 files=40 Read=40 Without group=5
+
+File | Class | Group | Content | Received by model
+python_decorators.txt | programming | Group 1 | read (ok) | python decorators txt def wrapper(func): higher order functions
+react_components.txt | programming | Group 1 | read (ok) | react components txt JSX, useState hook, props
+lab5.txt | programming | Group 1 | read (ok) | lab txt class Stack: push and pop in C++
+electric_circuits.txt | physics | Group 2 | read (ok) | electric circuits txt Current, voltage, resistance
+IMG_5120.txt | physics | Group 2 | read (ok) | img txt Ideal gas: pressure, volume, temperature
+scan_305.txt | career | Group 3 | read (ok) | scan txt Reference letter from my former manager
+tax_return_2026.txt | finance | Group 3 | read (ok) | tax return txt Taxable income, deductions, tax paid
+account_statement.txt | finance | Group 3 | read (ok) | account statement txt Account balance, deposits and withdrawals
+payment_receipt.txt | finance | Group 3 | read (ok) | payment receipt txt Payment received, amount, transaction date
+payroll_report.txt | finance | Group 3 | read (ok) | payroll report txt Monthly salary, deductions
+IMG_7745.txt | finance | Group 3 | read (ok) | img txt Monthly internet service bill
+scan_201.txt | finance | Group 3 | read (ok) | scan txt Insurance premium and payment schedule
+document_3.txt | finance | Group 3 | read (ok) | document txt Deposit: amount and interest earned
+new_2.txt | finance | Group 3 | read (ok) | new txt Monthly expenses: rent, food, transport
+statistics_hypothesis.txt | math | Group 4 | read (ok) | statistics hypothesis txt Null hypothesis, p-value, confidence interval
+pytorch_neural_networks.txt | programming | Group 4 | read (ok) | pytorch neural networks txt model.train, loss.backward, optimizer.step
+linux_commands.txt | programming | Group 5 | read (ok) | linux commands txt grep, chmod, ssh, systemctl
+main_2.txt | programming | Group 5 | read (ok) | main txt package main, func main, goroutines and channels
+discrete_math_graphs.txt | math | Mathematics | read (ok) | discrete math graphs txt Vertices, edges, trees, combinatorics
+complex_numbers.txt | math | Mathematics | read (ok) | complex numbers txt Modulus, argument, de Moivre formula
+geometry_problems.txt | math | Mathematics | read (ok) | geometry problems txt Area of a triangle, theorems
+IMG_6003.txt | math | Mathematics | read (ok) | img txt Taylor series and convergence
+scan_140.txt | math | Mathematics | read (ok) | scan txt Vector spaces, linear transformations
+untitled_2.txt | math | Mathematics | read (ok) | untitled txt Proof by mathematical induction
+quantum_mechanics_intro.txt | physics | Physics | read (ok) | quantum mechanics intro txt Wave function, uncertainty principle
+mechanics_problems.txt | physics | Physics | read (ok) | mechanics problems txt Momentum, energy, conservation law
+practice.txt | physics | Physics | read (ok) | practice txt Friction force and inclined plane
+document_2.txt | physics | Physics | read (ok) | document txt Gravitational field and orbital velocity
+curriculum_vitae.txt | career | Resume | read (ok) | curriculum vitae txt Education, work history, languages
+motivation_letter.txt | career | Resume | read (ok) | motivation letter txt Please consider my application for the internship
+employment_contract.txt | career | Resume | read (ok) | employment contract txt Position, probation period, employer duties
+portfolio.txt | career | Resume | read (ok) | portfolio txt My projects and achievements for employers
+IMG_8810.txt | career | Resume | read (ok) | img txt Certificate of internship completion
+document_4.txt | career | Resume | read (ok) | document txt Job application for employment
+new_3.txt | career | Resume | read (ok) | new txt Questions to ask a recruiter at the interview
+homework.txt | math | - | read (ok) | homework txt Find extrema of a function of two variables
+optics_lab_report.txt | physics | - | read (ok) | optics lab report txt Diffraction grating, wavelength of laser light
+scan_112.txt | physics | - | read (ok) | scan txt Radioactive decay, half-life of isotopes
+file_2.txt | programming | - | read (ok) | file txt SELECT count(*) FROM orders GROUP BY user_id
+task_2.txt | programming | - | read (ok) | task txt Write a REST API with token authorization
