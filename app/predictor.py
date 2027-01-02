@@ -57,7 +57,7 @@ def _file_to_text(path, mtime):
     path = Path(path)
     name = clean_name(path.name)
     text = f"{name} {path.suffix.lower().lstrip('.')}"
-    if needs_content(path.name):  # по имени непонятно, читаем файл
+    if os.getenv("READ_ALL") == "1" or needs_content(path.name):
         text += " " + extract_content(path).text[:500]
     return text.strip()
 
